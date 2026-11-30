@@ -6,6 +6,8 @@ import uuid
 import re
 import time
 import hashlib
+import threading
+import ngrok
 from flask import Flask, jsonify, redirect, render_template, request, session, url_for, render_template_string
 
 app = Flask(__name__)
@@ -32,6 +34,7 @@ else:
 # In-memory storage for lobbies
 LOBBIES = {}
 PUBLIC_QUEUE = []
+ACTIVE_NGROK_URL = None
 
 def generate_lobby_code():
   """Generates a random 7-digit alphanumeric code for private lobbies."""
@@ -870,5 +873,61 @@ def game_room(room_code):  # <-- Must be named 'game_room' so url_for("game_room
         valid_words=MASTER_POKEMON_DATABASE,
     )
 
+def _wait_for_port(host: str, port: int, timeout: float = 10.0) -> bool:
+    """Waits until the local Flask server accepts TCP connections."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            sock.settimeout(0.25)
+            if sock.connect_ex((host, port)) == 0:
+                return True
+        time.sleep(0.1)
+    return False
+
+
+def stop_ngrok():
+    """Closes the active ngrok tunnel once all players are in the game."""
+    global ACTIVE_NGROK_URL
+    if not ACTIVE_NGROK_URL:
+        return
+    try:
+        ngrok.disconnect(ACTIVE_NGROK_URL)
+        print(f"🔒 Ngrok tunnel closed ({ACTIVE_NGROK_URL}) — all players are in!")
+        ACTIVE_NGROK_URL = None
+    except Exception as e:
+        print(f"⚠️ Error closing ngrok tunnel: {e}")
+
+
+def connect_ngrok(port: int):
+    """Starts an ngrok HTTP tunnel with basic auth once Flask is listening."""
+    global ACTIVE_NGROK_URL
+    auth_token = os.environ.get("NGROK_AUTHTOKEN", "").strip()
+    basic_auth_cred = os.environ.get("NGROK_BASIC_AUTH", "").strip()
+
+    if not auth_token:
+        print("⚠️ Ngrok skipped: NGROK_AUTHTOKEN is not set in .env or environment.")
+        return
+
+    if not _wait_for_port("127.0.0.1", port):
+        print(f"⚠️ Ngrok skipped: Flask did not bind to port {port} within timeout.")
+        return
+
+    forward_kwargs = {"authtoken": auth_token}
+    if basic_auth_cred:
+        if ":" not in basic_auth_cred:
+            print("⚠️ Ngrok warning: NGROK_BASIC_AUTH must use 'user:password' format.")
+            return
+        forward_kwargs["basic_auth"] = [basic_auth_cred]
+
+    try:
+        forwarder = ngrok.forward(port, **forward_kwargs)
+        ACTIVE_NGROK_URL = forwarder.url()
+        print(f"\n🌍 PokeHints is live at: {ACTIVE_NGROK_URL}\n")
+    except Exception as e:
+        print(f"⚠️ Ngrok warning: {e}")
+
+
 if __name__ == "__main__":
-  app.run(host="0.0.0.0", port=5000, debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    threading.Thread(target=connect_ngrok, args=(port,), daemon=True).start()
+    app.run(host="0.0.0.0", port=port, debug=False)

@@ -350,6 +350,142 @@
             color: #ffcc00;
         }
 
+        /* Mobile & Tablet Responsive Overrides */
+        @media (max-width: 900px) {
+            body {
+                height: auto;
+                min-height: 100dvh;
+                overflow-x: hidden;
+                overflow-y: auto;
+            }
+
+            .room-header {
+                flex-wrap: wrap;
+                gap: 8px;
+                padding: 10px 12px;
+            }
+
+            .room-title {
+                font-size: 1rem;
+                width: 100%;
+            }
+
+            .room-header > div:last-child {
+                flex-wrap: wrap;
+                gap: 8px !important;
+                width: 100%;
+                justify-content: space-between;
+                font-size: 0.8rem !important;
+            }
+
+            .game-container {
+                flex-direction: column;
+                padding: 12px;
+                gap: 14px;
+                overflow: visible;
+            }
+
+            .word-grid-section {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+                max-height: 360px;
+                overflow-y: auto;
+                padding-right: 2px;
+            }
+
+            .grid-item {
+                height: 38px;
+            }
+
+            .grid-number {
+                width: 34px;
+                font-size: 0.9rem;
+            }
+
+            .grid-text {
+                margin-left: -6px;
+                padding-left: 12px;
+                font-size: 0.8rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .right-sidebar {
+                width: 100%;
+                min-width: 0;
+                max-height: 240px;
+                padding: 10px;
+            }
+
+            .action-bar {
+                padding: 10px 12px;
+            }
+
+            #guessForm {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            #wordInput {
+                min-width: 0;
+                padding: 10px 12px;
+                font-size: 16px; /* Prevents iOS Safari auto-zoom on input focus */
+            }
+
+            #submitBtn,
+            #skipWordBtn {
+                min-height: 42px;
+                padding: 0 14px;
+                font-size: 0.9rem;
+            }
+
+            .player-bar-container {
+                flex-wrap: wrap;
+                gap: 10px;
+                padding: 12px;
+                justify-content: center;
+            }
+
+            .player-card {
+                width: calc(50% - 6px);
+                min-width: 155px;
+                height: 54px;
+            }
+
+            .player-avatar-box {
+                width: 38px;
+                height: 38px;
+                margin-left: 6px;
+            }
+
+            .player-name-display {
+                font-size: 0.8rem;
+            }
+
+            .player-score-display {
+                font-size: 0.8rem;
+            }
+
+            .player-guess-box {
+                width: 64px;
+                height: 30px;
+                margin-right: 6px;
+                font-size: 0.75rem;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .player-card {
+                width: 100%;
+            }
+
+            #spriteModal > div {
+                width: 95% !important;
+                height: 85vh !important;
+            }
+        }
+
         </style>
 </head>
 <body data-is-hinter="{{ 'true' if is_hinter else 'false' }}">
