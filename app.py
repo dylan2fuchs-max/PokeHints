@@ -8,7 +8,11 @@ import time
 import hashlib
 import threading
 import ngrok
+import socket
+from dotenv import load_dotenv
 from flask import Flask, jsonify, redirect, render_template, request, session, url_for, render_template_string
+
+load_dotenv()
 
 app = Flask(__name__)
 app.secret_key = (
